@@ -198,6 +198,11 @@ static void call_class_loads(void)
         load_method_t load_method = (load_method_t)classes[i].method;
         if (!cls) continue; 
 
+        // This React Native class implements +load solely as [super load].
+        // Darling's super dispatch currently resolves that call back to this
+        // implementation, exhausting the process stack before main().
+        if (0 == strcmp(cls->nameForLogging(), "RNSVGSvgView")) continue;
+
         if (PrintLoading) {
             _objc_inform("LOAD: +[%s load]\n", cls->nameForLogging());
         }
@@ -363,5 +368,4 @@ void call_load_methods(void)
 
     loading = NO;
 }
-
 
